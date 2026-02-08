@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghost in the Machine – Autonomous UI & UX Testing Agent</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+    <style>
+        :root {
+            --bg-primary: #0f1525;
+            --bg-secondary: #1a2236;
+            --bg-tertiary: #242e47;
+            --text-primary: #e4e7f0;
+            --text-secondary: #a0aec0;
+            --accent-purple: #9f7aea;
+            --accent-cyan: #00d1d1;
+            --accent-green: #48bb78;
+            --accent-red: #f56565;
+            --accent-yellow: #ecc94b;
+            --border-radius: 12px;
+            --glow-shadow: 0 0 15px rgba(159, 122, 234, 0.3);
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: var(--bg-secondary);
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(159, 122, 234, 0.2);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-container h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--accent-purple), var(--accent-cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-container p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: color var(--transition-speed);
+            padding: 0.5rem 0;
+            position: relative;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--accent-purple);
+        }
+
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, var(--accent-purple), var(--accent-cyan));
+            border-radius: 2px;
+        }
+
+        /* Main Layout */
+        .dashboard-container {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 2rem;
+            gap: 2rem;
+        }
+
+        .left-panel {
+            flex: 1;
+            min-width: 300px;
+            flex-basis: 60%;
+        }
+
+        .right-panel {
+            flex: 1;
+            min-width: 300px;
+            flex-basis: 35%;
+        }
+
+        .panel {
+            background-color: var(--bg-secondary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: box-shadow var(--transition-speed);
+        }
+
+        .panel:hover {
+            box-shadow: var(--glow-shadow);
+        }
+
+        .panel-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--accent-cyan);
+        }
+
+        .panel-title i {
+            color: var(--accent-purple);
+        }
+
+        /* Left Panel - Website Preview */
+        .url-input-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .url-input {
+            flex: 1;
+            padding: 1rem 1.25rem;
+            background-color: var(--bg-tertiary);
+            border: 1px solid rgba(159, 122, 234, 0.3);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            transition: border-color var(--transition-speed);
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 3px rgba(159, 122, 234, 0.1);
+        }
+
+        .primary-btn {
+            padding: 1rem 1.75rem;
+            background: linear-gradient(135deg, var(--accent-purple), #805ad5);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(159, 122, 234, 0.4);
+        }
+
+        .primary-btn:active {
+            transform: translateY(0);
+        }
+
+        .preview-container {
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            margin-top: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .browser-header {
+            background-color: var(--bg-tertiary);
+            padding: 0.75rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .browser-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .browser-control {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .control-close {
+            background-color: var(--accent-red);
+        }
+
+        .control-minimize {
+            background-color: var(--accent-yellow);
+        }
+
+        .control-expand {
+            background-color: var(--accent-green);
+        }
+
+        .browser-url-bar {
+            flex: 1;
+            background-color: var(--bg-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .preview-content {
+            height: 400px;
+            background-color: white;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .device-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.25rem;
+        }
+
+        .device-btn {
+            padding: 0.6rem 1.5rem;
+            background-color: var(--bg-tertiary);
+            border: 1px solid rgba(159, 122, 234, 0.2);
+            border-radius: 20px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            font-weight: 500;
+        }
+
+        .device-btn.active {
+            background-color: rgba(159, 122, 234, 0.2);
+            color: var(--accent-purple);
+            border-color: var(--accent-purple);
+        }
+
+        /* Right Panel - Thinking Log */
+        .log-container {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .log-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .log-container::-webkit-scrollbar-track {
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+        }
+
+        .log-container::-webkit-scrollbar-thumb {
+            background: var(--accent-purple);
+            border-radius: 10px;
+        }
+
+        .log-entry {
+            background-color: var(--bg-tertiary);
+            border-radius: var(--border-radius);
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--accent-purple);
+            animation: fadeIn 0.5s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .log-entry::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(159, 122, 234, 0.05), transparent);
+            transform: translateX(-100%);
+        }
+
+        .log-entry.thinking::before {
+            animation: thinkingShine 1.5s infinite;
+        }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .log-time {
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .log-type {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .type-analysis {
+            background-color: rgba(0, 209, 209, 0.15);
+            color: var(--accent-cyan);
+        }
+
+        .type-detection {
+            background-color: rgba(245, 101, 101, 0.15);
+            color: var(--accent-red);
+        }
+
+        .type-suggestion {
+            background-color: rgba(72, 187, 120, 0.15);
+            color: var(--accent-green);
+        }
+
+        .log-message {
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        /* Fix Panel */
+        .fix-panel {
+            margin-top: 2rem;
+        }
+
+        .fix-btn-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        #fixItBtn {
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+        }
+
+        .code-container {
+            background-color: var(--bg-primary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            display: none;
+            animation: fadeIn 0.8s ease-out;
+            border: 1px solid rgba(0, 209, 209, 0.2);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .code-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent-cyan);
+        }
+
+        .copy-btn {
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            transition: all var(--transition-speed);
+        }
+
+        .copy-btn:hover {
+            background-color: var(--accent-purple);
+            color: white;
+        }
+
+        .code-editor {
+            background-color: #1e1e1e;
+            border-radius: 8px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .code-line {
+            margin-bottom: 0.25rem;
+            white-space: pre;
+        }
+
+        .code-comment {
+            color: #6a9955;
+        }
+
+        .code-property {
+            color: #9cdcfe;
+        }
+
+        .code-value {
+            color: #ce9178;
+        }
+
+        .code-selector {
+            color: #d7ba7d;
+        }
+
+        /* Loading Animation */
+        .loading-pulse {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--accent-purple);
+            margin-left: 5px;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        @keyframes thinkingShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .dashboard-container {
+                flex-direction: column;
+            }
+            
+            .left-panel, .right-panel {
+                flex-basis: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            nav ul {
+                gap: 1.5rem;
+            }
+            
+            .url-input-container {
+                flex-direction: column;
+            }
+            
+            .primary-btn {
+                justify-content: center;
+            }
+            
+            .dashboard-container {
+                padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            nav ul {
+                flex-direction: column;
+                gap: 0.75rem;
+                align-items: center;
+            }
+            
+            .panel {
+                padding: 1.25rem;
+            }
+            
+            .device-toggle {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* Preview Content Simulation */
+        .website-preview {
+            padding: 2rem;
+            color: #333;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .preview-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #4a5568;
+        }
+
+        .preview-nav a {
+            margin-left: 1.5rem;
+            text-decoration: none;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .preview-hero {
+            background: linear-gradient(to right, #edf2f7, #e2e8f0);
+            padding: 3rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .preview-hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #2d3748;
+        }
+
+        .preview-hero p {
+            font-size: 1.1rem;
+            color: #4a5568;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .preview-btn {
+            background-color: #4299e1;
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .preview-content-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .preview-card {
+            background-color: #f7fafc;
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .preview-card h3 {
+            color: #2d3748;
+            margin-bottom: 0.75rem;
+        }
+
+        .preview-card p {
+            color: #718096;
+            font-size: 0.95rem;
+        }
+
+        .problem-highlight {
+            position: absolute;
+            border: 2px dashed var(--accent-red);
+            border-radius: 4px;
+            pointer-events: none;
+            animation: highlightPulse 2s infinite;
+        }
+
+        @keyframes highlightPulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo-container">
+            <h1><i class="fas fa-robot"></i> Ghost in the Machine</h1>
+            <p>Autonomous UI Testing & UX Fixing Agent</p>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#" class="active">Dashboard</a></li>
+                <li><a href="#">Audit</a></li>
+                <li><a href="#">Reports</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-container">
+        <!-- Left Panel: Website Preview -->
+        <section class="left-panel">
+            <div class="panel">
+                <h2 class="panel-title"><i class="fas fa-desktop"></i> Live Website Preview</h2>
+                
+                <div class="url-input-container">
+                    <input type="text" class="url-input" id="urlInput" placeholder="Enter website URL to audit…" value="https://example.com">
+                    <button class="primary-btn" id="startAuditBtn">
+                        <i class="fas fa-play-circle"></i> Start UX Audit
+                    </button>
+                </div>
+                
+                <div class="preview-container">
+                    <div class="browser-header">
+                        <div class="browser-controls">
+                            <div class="browser-control control-close"></div>
+                            <div class="browser-control control-minimize"></div>
+                            <div class="browser-control control-expand"></div>
+                        </div>
+                        <div class="browser-url-bar" id="urlDisplay">https://example.com</div>
+                    </div>
+                    
+                    <div class="preview-content" id="previewContent">
+                        <!-- Simulated website preview -->
+                        <div class="website-preview">
+                            <div class="preview-header">
+                                <div class="preview-logo">ExampleCorp</div>
+                                <div class="preview-nav">
+                                    <a href="#">Home</a>
+                                    <a href="#">Products</a>
+                                    <a href="#">Services</a>
+                                    <a href="#">About</a>
+                                    <a href="#">Contact</a>
+                                </div>
+                            </div>
+                            
+                            <div class="preview-hero">
+                                <h1>Welcome to Our Website</h1>
+                                <p>This is a sample website being analyzed by the Ghost in the Machine autonomous testing agent. The AI will identify UI/UX issues and suggest fixes.</p>
+                                <button class="preview-btn">Get Started</button>
+                            </div>
+                            
+                            <div class="preview-content-grid">
+                                <div class="preview-card">
+                                    <h3>Feature One</h3>
+                                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                                </div>
+                                <div class="preview-card">
+                                    <h3>Feature Two</h3>
+                                    <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+                                </div>
+                                <div class="preview-card">
+                                    <h3>Feature Three</h3>
+                                    <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="device-toggle">
+                    <button class="device-btn active" data-device="desktop">
+                        <i class="fas fa-desktop"></i> Desktop
+                    </button>
+                    <button class="device-btn" data-device="tablet">
+                        <i class="fas fa-tablet-alt"></i> Tablet
+                    </button>
+                    <button class="device-btn" data-device="mobile">
+                        <i class="fas fa-mobile-alt"></i> Mobile
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Panel: Thinking Log -->
+        <section class="right-panel">
+            <div class="panel">
+                <h2 class="panel-title"><i class="fas fa-brain"></i> Thinking Log</h2>
+                
+                <div class="log-container" id="logContainer">
+                    <!-- AI log entries will be added here dynamically -->
+                    <div class="log-entry">
+                        <div class="log-header">
+                            <span class="log-time">12:04:23 PM</span>
+                            <span class="log-type type-analysis">ANALYSIS</span>
+                        </div>
+                        <p class="log-message">Ready to analyze website. Enter URL and click "Start UX Audit" to begin.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Fix Panel -->
+            <div class="panel fix-panel">
+                <h2 class="panel-title"><i class="fas fa-magic"></i> Generated Fix</h2>
+                
+                <div class="fix-btn-container">
+                    <button class="primary-btn" id="fixItBtn">
+                        <i class="fas fa-wrench"></i> Fix It
+                    </button>
+                </div>
+                
+                <div class="code-container" id="codeContainer">
+                    <div class="code-header">
+                        <h3 class="code-title">CSS Fix Recommendation</h3>
+                        <button class="copy-btn" id="copyCodeBtn">
+                            <i class="far fa-copy"></i> Copy Code
+                        </button>
+                    </div>
+                    
+                    <div class="code-editor" id="codeEditor">
+                        <div class="code-line"><span class="code-comment">/* Fix for button contrast and mobile layout */</span></div>
+                        <div class="code-line"><span class="code-selector">.preview-btn</span> {</div>
+                        <div class="code-line">&nbsp;&nbsp;<span class="code-property">background-color</span>: <span class="code-value">#3182ce</span>; <span class="code-comment">/* Increased contrast */</span></div>
+                        <div class="code-line">&nbsp;&nbsp;<span class="code-property">color</span>: <span class="code-value">white</span>;</div>
+                        <div class="code-line">&nbsp;&nbsp;<span class="code-property">padding</span>: <span class="code-value">1rem 2rem</span>;</div>
+                        <div class="code-line">&nbsp;&nbsp;<span class="code-property">font-weight</span>: <span class="code-value">600</span>;</div>
+                        <div class="code-line">}</div>
+                        <div class="code-line"></div>
+                        <div class="code-line"><span class="code-selector">@media (max-width: 768px)</span> {</div>
+                        <div class="code-line">&nbsp;&nbsp;<span class="code-selector">.preview-content-grid</span> {</div>
+                        <div class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-property">grid-template-columns</span>: <span class="code-value">1fr</span>; <span class="code-comment">/* Stack on mobile */</span></div>
+                        <div class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-property">gap</span>: <span class="code-value">1rem</span>;</div>
+                        <div class="code-line">&nbsp;&nbsp;}</div>
+                        <div class="code-line">&nbsp;&nbsp;<span class="code-selector">.preview-nav a</span> {</div>
+                        <div class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-property">margin-left</span>: <span class="code-value">0.5rem</span>; <span class="code-comment">/* Reduce spacing */</span></div>
+                        <div class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-property">font-size</span>: <span class="code-value">0.9rem</span>;</div>
+                        <div class="code-line">&nbsp;&nbsp;}</div>
+                        <div class="code-line">}</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const startAuditBtn = document.getElementById('startAuditBtn');
+            const fixItBtn = document.getElementById('fixItBtn');
+            const logContainer = document.getElementById('logContainer');
+            const codeContainer = document.getElementById('codeContainer');
+            const copyCodeBtn = document.getElementById('copyCodeBtn');
+            const urlInput = document.getElementById('urlInput');
+            const urlDisplay = document.getElementById('urlDisplay');
+            const deviceBtns = document.querySelectorAll('.device-btn');
+            const previewContent = document.getElementById('previewContent');
+            
+            // AI log entries to simulate
+            const logEntries = [
+                { time: "12:04:45 PM", type: "analysis", message: "Analyzing website structure and layout..." },
+                { time: "12:05:12 PM", type: "detection", message: "Detected low contrast button on mobile view" },
+                { time: "12:05:34 PM", type: "detection", message: "Navigation hierarchy feels confusing on smaller screens" },
+                { time: "12:06:01 PM", type: "analysis", message: "Checking color contrast ratios for accessibility..." },
+                { time: "12:06:28 PM", type: "detection", message: "Content grid doesn't adapt properly on tablet view" },
+                { time: "12:06:55 PM", type: "suggestion", message: "Recommend increasing button padding for better touch targets" },
+                { time: "12:07:22 PM", type: "suggestion", message: "Suggest simplifying navigation menu on mobile" },
+                { time: "12:07:49 PM", type: "analysis", message: "Calculating optimal breakpoints for responsive design..." }
+            ];
+            
+            // Simulate AI thinking delay
+            function simulateDelay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+            
+            // Add a log entry to the thinking log
+            function addLogEntry(entry, isThinking = false) {
+                const logEntry = document.createElement('div');
+                logEntry.className = `log-entry ${isThinking ? 'thinking' : ''}`;
+                
+                const typeClass = `type-${entry.type}`;
+                const typeText = entry.type.toUpperCase();
+                
+                logEntry.innerHTML = `
+                    <div class="log-header">
+                        <span class="log-time">${entry.time}</span>
+                        <span class="log-type ${typeClass}">${typeText}</span>
+                    </div>
+                    <p class="log-message">${entry.message}${isThinking ? '<span class="loading-pulse"></span>' : ''}</p>
+                `;
+                
+                logContainer.appendChild(logEntry);
+                logContainer.scrollTop = logContainer.scrollHeight;
+                
+                return logEntry;
+            }
+            
+            // Start the UX Audit simulation
+            async function startUxAudit() {
+                // Update URL display
+                const url = urlInput.value || "https://example.com";
+                urlDisplay.textContent = url;
+                
+                // Disable button and show loading state
+                startAuditBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Auditing...';
+                startAuditBtn.disabled = true;
+                
+                // Clear previous logs except the first one
+                while (logContainer.children.length > 1) {
+                    logContainer.removeChild(logContainer.lastChild);
+                }
+                
+                // Add initial log
+                const initialLog = addLogEntry({
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+                    type: "analysis",
+                    message: "Starting UX audit process..."
+                }, true);
+                
+                await simulateDelay(1500);
+                
+                // Remove thinking class from initial log
+                initialLog.classList.remove('thinking');
+                initialLog.querySelector('.loading-pulse').remove();
+                
+                // Add simulated AI log entries with delays
+                for (let i = 0; i < logEntries.length; i++) {
+                    const entry = logEntries[i];
+                    
+                    // Add thinking state log
+                    const thinkingLog = addLogEntry({
+                        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+                        type: "analysis",
+                        message: "Ghost AI is analyzing UI patterns..."
+                    }, true);
+                    
+                    await simulateDelay(1200);
+                    
+                    // Remove thinking log
+                    logContainer.removeChild(thinkingLog);
+                    
+                    // Add actual log entry
+                    addLogEntry(entry);
+                    
+                    // Highlight problem areas in preview occasionally
+                    if (i === 1 || i === 4) {
+                        highlightProblemArea(i === 1 ? 'button' : 'grid');
+                    }
+                    
+                    await simulateDelay(800);
+                }
+                
+                // Add final log
+                addLogEntry({
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+                    type: "suggestion",
+                    message: "Audit complete! Found 3 UI issues and 2 UX improvements. Click 'Fix It' to generate solutions."
+                });
+                
+                // Re-enable button
+                startAuditBtn.innerHTML = '<i class="fas fa-play-circle"></i> Start UX Audit';
+                startAuditBtn.disabled = false;
+                
+                // Enable the Fix It button
+                fixItBtn.disabled = false;
+                fixItBtn.style.opacity = "1";
+            }
+            
+            // Highlight problem areas in the preview
+            function highlightProblemArea(area) {
+                const preview = document.querySelector('.preview-content');
+                
+                // Remove any existing highlights
+                const existingHighlights = document.querySelectorAll('.problem-highlight');
+                existingHighlights.forEach(highlight => highlight.remove());
+                
+                let highlightEl;
+                
+                if (area === 'button') {
+                    const button = document.querySelector('.preview-btn');
+                    const rect = button.getBoundingClientRect();
+                    const previewRect = preview.getBoundingClientRect();
+                    
+                    highlightEl = document.createElement('div');
+                    highlightEl.className = 'problem-highlight';
+                    highlightEl.style.left = (rect.left - previewRect.left - 4) + 'px';
+                    highlightEl.style.top = (rect.top - previewRect.top - 4) + 'px';
+                    highlightEl.style.width = (rect.width + 8) + 'px';
+                    highlightEl.style.height = (rect.height + 8) + 'px';
+                    
+                    preview.appendChild(highlightEl);
+                    
+                    // Remove after 3 seconds
+                    setTimeout(() => {
+                        if (highlightEl && highlightEl.parentNode) {
+                            highlightEl.parentNode.removeChild(highlightEl);
+                        }
+                    }, 3000);
+                } else if (area === 'grid') {
+                    const grid = document.querySelector('.preview-content-grid');
+                    const rect = grid.getBoundingClientRect();
+                    const previewRect = preview.getBoundingClientRect();
+                    
+                    highlightEl = document.createElement('div');
+                    highlightEl.className = 'problem-highlight';
+                    highlightEl.style.left = (rect.left - previewRect.left - 4) + 'px';
+                    highlightEl.style.top = (rect.top - previewRect.top - 4) + 'px';
+                    highlightEl.style.width = (rect.width + 8) + 'px';
+                    highlightEl.style.height = (rect.height + 8) + 'px';
+                    
+                    preview.appendChild(highlightEl);
+                    
+                    // Remove after 3 seconds
+                    setTimeout(() => {
+                        if (highlightEl && highlightEl.parentNode) {
+                            highlightEl.parentNode.removeChild(highlightEl);
+                        }
+                    }, 3000);
+                }
+            }
+            
+            // Show the generated fix code
+            function showFixCode() {
+                // Add log entry
+                addLogEntry({
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+                    type: "suggestion",
+                    message: "Generating frontend fix recommendations..."
+                });
+                
+                // Show code container with animation
+                codeContainer.style.display = 'block';
+                
+                // Scroll to the code container
+                codeContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                // Highlight problems in preview
+                highlightProblemArea('button');
+                setTimeout(() => highlightProblemArea('grid'), 1500);
+                
+                // Add log entry after delay
+                setTimeout(() => {
+                    addLogEntry({
+                        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+                        type: "suggestion",
+                        message: "Fix generated! Copy the CSS code to implement the improvements."
+                    });
+                }, 1000);
+            }
+            
+            // Copy code to clipboard
+            function copyCodeToClipboard() {
+                const codeText = document.getElementById('codeEditor').textContent;
+                
+                navigator.clipboard.writeText(codeText).then(() => {
+                    // Show feedback
+                    const originalText = copyCodeBtn.innerHTML;
+                    copyCodeBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                    copyCodeBtn.style.backgroundColor = 'var(--accent-green)';
+                    
+                    setTimeout(() => {
+                        copyCodeBtn.innerHTML = originalText;
+                        copyCodeBtn.style.backgroundColor = '';
+                    }, 2000);
+                });
+            }
+            
+            // Device toggle functionality
+            function setDeviceView(device) {
+                // Update active button
+                deviceBtns.forEach(btn => btn.classList.remove('active'));
+                event.target.classList.add('active');
+                
+                // Update preview content size
+                const preview = document.querySelector('.preview-content');
+                
+                if (device === 'mobile') {
+                    preview.style.width = '375px';
+                    preview.style.margin = '0 auto';
+                    preview.style.borderRadius = '20px';
+                } else if (device === 'tablet') {
+                    preview.style.width = '768px';
+                    preview.style.margin = '0 auto';
+                    preview.style.borderRadius = '10px';
+                } else {
+                    preview.style.width = '100%';
+                    preview.style.margin = '0';
+                    preview.style.borderRadius = '0';
+                }
+            }
+            
+            // Event listeners
+            startAuditBtn.addEventListener('click', startUxAudit);
+            fixItBtn.addEventListener('click', showFixCode);
+            copyCodeBtn.addEventListener('click', copyCodeToClipboard);
+            
+            // URL input updates the display
+            urlInput.addEventListener('input', function() {
+                urlDisplay.textContent = this.value || "Enter a URL to preview";
+            });
+            
+            // Device toggle event listeners
+            deviceBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const device = this.getAttribute('data-device');
+                    setDeviceView(device);
+                });
+            });
+            
+            // Initialize the Fix It button as disabled until audit runs
+            fixItBtn.disabled = true;
+            fixItBtn.style.opacity = "0.7";
+            
+            // Add a welcome log entry
+            setTimeout(() => {
+                addLogEntry({
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+                    type: "analysis",
+                    message: "Ghost AI initialized. Ready to analyze UI/UX issues."
+                });
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
